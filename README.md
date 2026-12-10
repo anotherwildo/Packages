@@ -9,8 +9,8 @@ Akai Configurator, MIDI Bridge, TAE Control, BeatPad and the BeatPad plugin, Tah
 **Debian 13 and Ubuntu 26.04** (apt repository on GitHub Pages):
 
 ```bash
-sudo curl -fsSLo /etc/apt/keyrings/wildo-apps.gpg https://anotherwildo.github.io/packages/wildo-apps.gpg
-sudo curl -fsSLo /etc/apt/sources.list.d/wildo-apps.sources https://anotherwildo.github.io/packages/wildo-apps.sources
+sudo curl -fsSLo /etc/apt/keyrings/wildo-apps.gpg https://anotherwildo.github.io/Packages/wildo-apps.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/wildo-apps.sources https://anotherwildo.github.io/Packages/wildo-apps.sources
 sudo apt update
 sudo apt install beatpad beatpad-plugin
 ```

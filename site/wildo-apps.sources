@@ -1,5 +1,5 @@
 Types: deb
-URIs: https://anotherwildo.github.io/packages/
+URIs: https://anotherwildo.github.io/Packages/
 Suites: stable
 Components: main
 Signed-By: /etc/apt/keyrings/wildo-apps.gpg

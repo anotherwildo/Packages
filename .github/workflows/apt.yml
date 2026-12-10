@@ -38,7 +38,7 @@ jobs:
       - name: Compare with the published repository
         id: check
         run: |
-          live="$(curl -fsSL "https://${GITHUB_REPOSITORY_OWNER}.github.io/packages/versions.json" || echo '{}')"
+          live="$(curl -fsSL "https://${GITHUB_REPOSITORY_OWNER}.github.io/Packages/versions.json" || echo '{}')"
           if [ "${{ github.event_name }}" != schedule ] || [ "${{ inputs.force }}" = true ] \
              || [ "$(echo "$live" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" \
                != "$(python3 -c 'import json; print(json.dumps(json.load(open("versions.json")), sort_keys=True))')" ]; then
