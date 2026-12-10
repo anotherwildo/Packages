@@ -229,7 +229,7 @@
         "libportaudio2"
       ],
       "homepage": "https://python-sounddevice.readthedocs.io/",
-      "import": "sounddevice",
+      "import": "_sounddevice",
       "summary": "Play and record sound with Python (PortAudio)",
       "description": "Python bindings for PortAudio. Packaged here for BeatPad on systems whose own repositories don't have it; your distribution's version is used instead when it has one."
     }
