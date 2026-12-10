@@ -199,11 +199,39 @@
     "summary": "BeatPad drum machine as a CLAP and VST3 plugin (for Bitwig)",
     "description": "The BeatPad drum machine as a CLAP and VST3 instrument plugin for Bitwig Studio and other Linux DAWs, locked to the host's tempo and transport."
   },
-  "alsa_midi": {
-    "name": "python3-alsa-midi",
-    "pypi": "alsa-midi",
-    "version": "1.0.4",
-    "summary": "Python interface to the ALSA MIDI sequencer",
-    "description": "Pythonic interface to the ALSA sequencer API (pure Python, uses cffi). Packaged here for Wildo's apps."
-  }
+  "pylibs": [
+    {
+      "name": "python3-alsa-midi",
+      "arch_name": "python-alsa-midi",
+      "pypi": "alsa-midi",
+      "version": "1.0.4",
+      "env": {
+        "PY_ALSA_MIDI_NO_COMPILE": "1"
+      },
+      "license": "MIT",
+      "deb_depends": [
+        "python3-cffi",
+        "libasound2t64 | libasound2"
+      ],
+      "homepage": "https://github.com/Jajcus/python-alsa-midi",
+      "import": "alsa_midi",
+      "summary": "Python interface to the ALSA MIDI sequencer",
+      "description": "Pythonic interface to the ALSA sequencer API (pure Python, uses cffi). Packaged here for Wildo's apps."
+    },
+    {
+      "name": "python3-sounddevice",
+      "pypi": "sounddevice",
+      "version": "0.5.6",
+      "env": {},
+      "license": "MIT",
+      "deb_depends": [
+        "python3-cffi",
+        "libportaudio2"
+      ],
+      "homepage": "https://python-sounddevice.readthedocs.io/",
+      "import": "sounddevice",
+      "summary": "Play and record sound with Python (PortAudio)",
+      "description": "Python bindings for PortAudio. Packaged here for BeatPad on systems whose own repositories don't have it; your distribution's version is used instead when it has one."
+    }
+  ]
 }

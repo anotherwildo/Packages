@@ -4,7 +4,7 @@
 #   aur-build.sh <versions.json> <out dir>
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
-versions=$1; out=$(mkdir -p "$2" && cd "$2" && pwd)
+versions=$(realpath "$1"); out=$(mkdir -p "$2" && cd "$2" && pwd)
 cd "$out"
 
 sha() { curl -fsSL "$1" | sha256sum | cut -d' ' -f1; }

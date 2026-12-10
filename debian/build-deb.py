@@ -2,9 +2,9 @@
 """Build a Debian package for one of the Python apps (or python3-alsa-midi).
 
     build-deb.py app <name> <source dir> <version> <out dir>
-    build-deb.py alsa-midi <sdist dir> <out dir>
+    build-deb.py pylib <name> <sdist dir> <out dir>
 
-The app is built into a wheel, unpacked into /usr/lib/python3/dist-packages,
+Apps and libraries are built into a wheel, unpacked into /usr/lib/python3/dist-packages,
 and given /usr/bin launchers for its entry points, its desktop file and icon.
 The packages are "Architecture: all" and work on Debian 13 and Ubuntu 26.04.
 """
@@ -153,32 +153,32 @@ def build_app(name: str, src: Path, version: str, out: Path) -> Path:
     return dpkg_deb(root, out, name, deb_version, "all")
 
 
-def build_alsa_midi(src: Path, out: Path) -> Path:
-    c = CONF["alsa_midi"]
-    root = Path(tempfile.mkdtemp(prefix="alsa-midi-root-"))
-    # ABI mode: plain Python that loads libasound at run time, so no compiler needed.
-    unpack_wheel(build_wheel(src, {"PY_ALSA_MIDI_NO_COMPILE": "1",
-                                   "SETUPTOOLS_SCM_PRETEND_VERSION": c["version"]}), root)
-    docs(root, c["name"], src, "MIT")
+def build_pylib(name: str, src: Path, out: Path) -> Path:
+    """A Python library from PyPI that a distribution lacks. Its version ends in
+    "-0wildo1" so the distribution's own package wins whenever it has one."""
+    c = next(l for l in CONF["pylibs"] if l["name"] == name)
+    root = Path(tempfile.mkdtemp(prefix=f"{name}-root-"))
+    unpack_wheel(build_wheel(src, {**c["env"], "SETUPTOOLS_SCM_PRETEND_VERSION": c["version"]}), root)
+    docs(root, name, src, c["license"])
     top = sorted(p.name for p in (root / "usr/lib/python3/dist-packages").iterdir())
     (root / "DEBIAN").mkdir()
-    scripts(root, c["name"], top)
+    scripts(root, name, top)
     fix_perms(root)
-    v = f"{c['version']}-1"
+    v = f"{c['version']}-0wildo1"
     control(root, {
-        "Package": c["name"], "Version": v, "Architecture": "all",
+        "Package": name, "Version": v, "Architecture": "all",
         "Maintainer": CONF["maintainer"], "Section": "python", "Priority": "optional",
-        "Depends": "python3 (>= 3.10), python3-cffi, libasound2t64 | libasound2",
-        "Homepage": "https://github.com/Jajcus/python-alsa-midi",
+        "Depends": ", ".join(["python3 (>= 3.10)"] + c["deb_depends"]),
+        "Homepage": c["homepage"],
         "Description": f"{c['summary']}\n " + c["description"],
     })
-    return dpkg_deb(root, out, c["name"], v, "all")
+    return dpkg_deb(root, out, name, v, "all")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "app":
         print(build_app(sys.argv[2], Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5])))
-    elif sys.argv[1] == "alsa-midi":
-        print(build_alsa_midi(Path(sys.argv[2]), Path(sys.argv[3])))
+    elif sys.argv[1] == "pylib":
+        print(build_pylib(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])))
     else:
         sys.exit(__doc__)

@@ -46,6 +46,7 @@ for a in CONF["apps"] + [CONF["plugin"]]:
     if key not in cache:
         cache[key] = newest(*key)
     result[a["name"]] = cache[key]
-result[CONF["alsa_midi"]["name"]] = CONF["alsa_midi"]["version"]
+for lib in CONF["pylibs"]:
+    result[lib["name"]] = lib["version"]
 json.dump(result, sys.stdout, indent=1, sort_keys=True)
 print()

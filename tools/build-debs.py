@@ -36,10 +36,10 @@ for a in CONF["apps"]:
     src = github_src(a["repo"], a["tag_prefix"] + v)
     subprocess.run([sys.executable, str(ROOT / "debian/build-deb.py"), "app", a["name"], str(src), v, str(out)], check=True)
 
-am = CONF["alsa_midi"]
-src = fetch(f"https://files.pythonhosted.org/packages/source/a/{am['pypi']}/{am['pypi'].replace('-', '_')}-{am['version']}.tar.gz",
-            "alsa-midi.tar.gz")
-subprocess.run([sys.executable, str(ROOT / "debian/build-deb.py"), "alsa-midi", str(src), str(out)], check=True)
+for lib in CONF["pylibs"]:
+    sdist = f"{lib['pypi'].replace('-', '_')}-{lib['version']}.tar.gz"
+    src = fetch(f"https://files.pythonhosted.org/packages/source/{lib['pypi'][0]}/{lib['pypi']}/{sdist}", sdist)
+    subprocess.run([sys.executable, str(ROOT / "debian/build-deb.py"), "pylib", lib["name"], str(src), str(out)], check=True)
 
 if "--no-plugin" not in sys.argv:
     p = CONF["plugin"]

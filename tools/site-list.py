@@ -6,7 +6,8 @@ from pathlib import Path
 c = json.loads((Path(__file__).resolve().parent.parent / "apps.json").read_text())
 v = json.loads(Path(sys.argv[1]).read_text())
 rows = [(a["name"], a["summary"]) for a in c["apps"]] + [
-    (c["plugin"]["name"], c["plugin"]["summary"]), (c["alsa_midi"]["name"], c["alsa_midi"]["summary"])]
+    (c["plugin"]["name"], c["plugin"]["summary"])] + [
+    (l["name"], l["summary"]) for l in c["pylibs"]]
 table = "<table><tr><th>Package</th><th>Version</th><th>What it is</th></tr>\n" + "".join(
     f"<tr><td><code>{n}</code></td><td>{v.get(n, '')}</td><td>{s}</td></tr>\n" for n, s in rows) + "</table>"
 fpr = os.environ.get("APT_KEY_ID", "")

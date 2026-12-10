@@ -23,8 +23,9 @@ for a in c["apps"]:
     for m in a["import"]:
         importlib.import_module(m)
     print(f"ok  {a['name']}: imports {', '.join(a['import'])}")
-import alsa_midi
-print("ok  python3-alsa-midi")
+for l in c["pylibs"]:
+    importlib.import_module(l["import"])
+    print(f"ok  {l['name']}")
 P
 for b in akai-configurator midi-bridge tae-control tae-decode-capture tahuti verity beatpad; do
     test -x "/usr/bin/$b" || { echo "missing /usr/bin/$b"; exit 1; }
