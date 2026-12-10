@@ -1,0 +1,132 @@
+# Builds every app as a .deb, tests them on Debian 13 and Ubuntu 26.04, and
+# publishes the signed apt repository on GitHub Pages.
+# Runs every hour and picks up new version tags in the app repos by itself.
+name: Apt repository
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and publish even if no version changed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: apt
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the newest versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/versions.py > versions.json && cat versions.json
+      - name: Compare with the published repository
+        id: check
+        run: |
+          live="$(curl -fsSL "https://${GITHUB_REPOSITORY_OWNER}.github.io/packages/versions.json" || echo '{}')"
+          if [ "${{ github.event_name }}" != schedule ] || [ "${{ inputs.force }}" = true ] \
+             || [ "$(echo "$live" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" \
+               != "$(python3 -c 'import json; print(json.dumps(json.load(open("versions.json")), sort_keys=True))')" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing new to publish."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versions
+          path: versions.json
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl ca-certificates python3 python3-pip python3-setuptools \
+            python3-wheel python3-cffi dpkg-dev pkg-config gcc \
+            libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev >/dev/null
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: versions
+      - name: Build the packages
+        run: python3 tools/build-debs.py versions.json debs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs
+          path: debs/*.deb
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:trixie", "ubuntu:26.04"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: debs
+          path: debs
+      - name: Install and check every package
+        run: sh tools/test-debs.sh debs
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: debs
+          path: debs
+      - uses: actions/download-artifact@v4
+        with:
+          name: versions
+      - name: Sign and index the repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          if [ -z "$APT_SIGNING_KEY" ]; then
+            echo "::error::Add the APT_SIGNING_KEY secret (see README.md)"; exit 1
+          fi
+          sudo apt-get install -y -qq apt-utils >/dev/null
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          export APT_KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+          apt/make-repo.sh debs public
+          cp -r site/. public/
+          cp versions.json public/
+          python3 tools/site-list.py versions.json public/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4

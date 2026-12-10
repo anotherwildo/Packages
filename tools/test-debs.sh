@@ -1,0 +1,38 @@
+#!/bin/sh
+# Install every built .deb on this system (a Debian or Ubuntu container) through
+# apt, so their dependencies resolve the way they will for users, then check
+# that each app imports and that the plugin is in place.
+#   test-debs.sh <debs dir>
+set -eu
+debs=$(cd "$1" && pwd)
+here=$(cd "$(dirname "$0")/.." && pwd)
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq apt-utils python3 >/dev/null
+(cd "$debs" && apt-ftparchive packages . > Packages)
+echo "deb [trusted=yes] file:$debs ./" > /etc/apt/sources.list.d/local-test.list
+apt-get update -qq
+pkgs=$(cd "$debs" && ls *.deb | sed 's/_.*//' | sort -u | tr '\n' ' ')
+echo "Installing: $pkgs"
+apt-get install -y --no-install-recommends $pkgs
+export QT_QPA_PLATFORM=offscreen
+python3 - "$here/apps.json" <<'P'
+import importlib, json, shutil, sys
+c = json.load(open(sys.argv[1]))
+for a in c["apps"]:
+    for m in a["import"]:
+        importlib.import_module(m)
+    print(f"ok  {a['name']}: imports {', '.join(a['import'])}")
+import alsa_midi
+print("ok  python3-alsa-midi")
+P
+for b in akai-configurator midi-bridge tae-control tae-decode-capture tahuti verity beatpad; do
+    test -x "/usr/bin/$b" || { echo "missing /usr/bin/$b"; exit 1; }
+done
+if ls "$debs"/beatpad-plugin_*.deb >/dev/null 2>&1; then
+    test -f /usr/lib/clap/BeatPad.clap
+    test -e /usr/lib/vst3/BeatPad.vst3/Contents/x86_64-linux/BeatPad.so
+    ldd /usr/lib/clap/BeatPad.clap | grep -q "not found" && { ldd /usr/lib/clap/BeatPad.clap; exit 1; } || true
+    echo "ok  beatpad-plugin"
+fi
+echo "All packages installed and checked on $(. /etc/os-release; echo "$PRETTY_NAME")"

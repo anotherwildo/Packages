@@ -1,0 +1,71 @@
+# Builds and tests every package on Arch Linux, then publishes the PKGBUILDs to
+# the AUR. Runs every hour and picks up new version tags in the app repos.
+name: AUR
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: aur
+  cancel-in-progress: false
+
+jobs:
+  aur:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git openssh python sudo >/dev/null
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+
+      - uses: actions/checkout@v4
+
+      - name: Find the newest versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/versions.py > versions.json && cat versions.json
+
+      - name: Compare with what's on the AUR
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != schedule ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json, urllib.request
+          v = json.load(open("versions.json"))
+          want = {("python-alsa-midi" if k == "python3-alsa-midi" else k): f"{x}-1" for k, x in v.items()}
+          q = "&".join(f"arg[]={n}" for n in want)
+          got = {r["Name"]: r["Version"] for r in json.load(urllib.request.urlopen(
+              f"https://aur.archlinux.org/rpc/v5/info?{q}", timeout=30))["results"]}
+          stale = [n for n in want if got.get(n) != want[n] and n != "python-alsa-midi"]
+          print("changed=" + ("true" if stale else "false"))
+          P
+
+      - name: Build, install and check every package
+        if: steps.check.outputs.changed == 'true'
+        run: bash tools/aur-build.sh versions.json /tmp/aur
+
+      - name: Publish to the AUR
+        if: steps.check.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+          AUR_USERNAME: ${{ vars.AUR_USERNAME || 'anotherwildo' }}
+        run: |
+          if [ -z "$AUR_SSH_KEY" ]; then
+            echo "::warning::AUR_SSH_KEY isn't set yet, so nothing was published (see README.md)."
+            exit 0
+          fi
+          bash tools/aur-publish.sh /tmp/aur
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          name: pkgbuilds
+          path: |
+            /tmp/aur/*/PKGBUILD
+            /tmp/aur/*/.SRCINFO

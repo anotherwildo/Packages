@@ -1,0 +1,53 @@
+#!/bin/bash
+# Render the PKGBUILDs for the newest versions, build and install every one of
+# them in this Arch container (as the "builder" user), and write .SRCINFO.
+#   aur-build.sh <versions.json> <out dir>
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+versions=$1; out=$(mkdir -p "$2" && cd "$2" && pwd)
+cd "$out"
+
+sha() { curl -fsSL "$1" | sha256sum | cut -d' ' -f1; }
+v() { python3 -c "import json,sys; print(json.load(open('$versions'))['$1'])"; }
+
+args=()
+for name in $(python3 -c "import json; c=json.load(open('$here/apps.json')); print(' '.join(a['name'] for a in c['apps']))"); do
+    read -r repo prefix < <(python3 -c "import json; c=json.load(open('$here/apps.json')); a=next(a for a in c['apps'] if a['name']=='$name'); print(a['repo'], a['tag_prefix'])")
+    ver=$(v "$name")
+    args+=("$name=$ver:$(sha "https://github.com/anotherwildo/$repo/archive/refs/tags/$prefix$ver.tar.gz")")
+done
+pv=$(v beatpad-plugin)
+args+=("beatpad-plugin=$pv:$(sha "https://github.com/anotherwildo/beatpad/archive/refs/tags/plugin-v$pv.tar.gz")")
+av=$(v python3-alsa-midi)
+args+=("python-alsa-midi=$av:$(sha "https://files.pythonhosted.org/packages/source/a/alsa-midi/alsa_midi-$av.tar.gz")")
+python3 "$here/aur/render.py" "$out" "${args[@]}"
+chown -R builder: "$out"
+
+as_builder() { sudo -u builder env HOME=/home/builder "$@"; }
+
+# python-sounddevice moved from the Arch repos to the AUR: build it the way yay would.
+if ! pacman -Si python-sounddevice >/dev/null 2>&1; then
+    as_builder git clone -q https://aur.archlinux.org/python-sounddevice.git /home/builder/python-sounddevice
+    (cd /home/builder/python-sounddevice && as_builder makepkg -si --noconfirm --needed)
+fi
+
+# Our own packages, dependencies first.
+for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin; do
+    echo "::group::$pkg"
+    (cd "$out/$pkg" && as_builder makepkg -si --noconfirm --needed && as_builder sh -c 'makepkg --printsrcinfo > .SRCINFO')
+    echo "::endgroup::"
+done
+
+export QT_QPA_PLATFORM=offscreen
+python3 - "$here/apps.json" <<'P'
+import importlib, json, sys
+c = json.load(open(sys.argv[1]))
+for a in c["apps"]:
+    for m in a["import"]:
+        importlib.import_module(m)
+    print(f"ok  {a['name']}")
+import alsa_midi
+P
+test -f /usr/lib/clap/BeatPad.clap && echo "ok  beatpad-plugin"
+for b in akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
+echo "All AUR packages built, installed and checked."

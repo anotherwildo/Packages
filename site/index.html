@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildo's apps: Linux packages</title>
+<style>
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #e8e6e3; background: #16171b; }
+  h1 { color: #f0932b; margin-bottom: .2rem } h2 { margin-top: 2rem; border-bottom: 1px solid #333; padding-bottom: .3rem }
+  a { color: #2ea0d8 } pre { background: #0d0e11; padding: .8rem 1rem; border-radius: 6px; overflow-x: auto; font-size: 14px }
+  code { font-family: ui-monospace, monospace } table { border-collapse: collapse; width: 100% }
+  td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #2a2c31 } .dim { color: #999 }
+</style>
+</head>
+<body>
+<h1>Wildo's apps</h1>
+<p class="dim">Packages for <a href="https://williammaitland.net/apps">Wildo's Linux apps</a>: Akai Configurator, MIDI Bridge, TAE Control, BeatPad (and its Bitwig plugin), Tahuti and Verity.</p>
+
+<h2>Debian 13 and Ubuntu 26.04</h2>
+<p>Add the repository once (you may need <code>sudo apt install curl</code> first):</p>
+<pre><code>sudo curl -fsSLo /etc/apt/keyrings/wildo-apps.gpg https://anotherwildo.github.io/packages/wildo-apps.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/wildo-apps.sources https://anotherwildo.github.io/packages/wildo-apps.sources
+sudo apt update</code></pre>
+<p>Then install what you want, for example:</p>
+<pre><code>sudo apt install beatpad beatpad-plugin</code></pre>
+<p>Updates come with <code>sudo apt upgrade</code>.</p>
+
+<h2>Arch Linux</h2>
+<p>From the AUR, with an AUR helper such as yay:</p>
+<pre><code>yay -S beatpad beatpad-plugin</code></pre>
+
+<h2>Fedora</h2>
+<pre><code>sudo dnf copr enable anotherwildo/apps
+sudo dnf install beatpad beatpad-plugin</code></pre>
+
+<h2>Packages</h2>
+<!--PACKAGES-->
+
+<p class="dim">Signing key fingerprint: <code><!--FINGERPRINT--></code> ·
+Source: <a href="https://github.com/anotherwildo/packages">github.com/anotherwildo/packages</a></p>
+</body>
+</html>
