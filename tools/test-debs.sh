@@ -36,4 +36,13 @@ if ls "$debs"/beatpad-plugin_*.deb >/dev/null 2>&1; then
     ldd /usr/lib/clap/BeatPad.clap | grep -q "not found" && { ldd /usr/lib/clap/BeatPad.clap; exit 1; } || true
     echo "ok  beatpad-plugin"
 fi
+if ls "$debs"/ouroboros_*.deb >/dev/null 2>&1; then
+    test -x /usr/bin/ouroboros
+    test -f /usr/lib/clap/Ouroboros.clap
+    test -e /usr/lib/vst3/Ouroboros.vst3/Contents/x86_64-linux/Ouroboros.so
+    for f in /usr/bin/ouroboros /usr/lib/clap/Ouroboros.clap; do
+        ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
+    done
+    echo "ok  ouroboros"
+fi
 echo "All packages installed and checked on $(. /etc/os-release; echo "$PRETTY_NAME")"

@@ -41,7 +41,7 @@ def newest(repo, prefix):
 
 cache = {}
 result = {}
-for a in CONF["apps"] + [CONF["plugin"]]:
+for a in CONF["apps"] + [CONF["plugin"]] + CONF.get("rust", []):
     key = (a["repo"], a["tag_prefix"])
     if key not in cache:
         cache[key] = newest(*key)

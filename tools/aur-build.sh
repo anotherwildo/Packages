@@ -18,6 +18,11 @@ for name in $(python3 -c "import json; c=json.load(open('$here/apps.json')); pri
 done
 pv=$(v beatpad-plugin)
 args+=("beatpad-plugin=$pv:$(sha "https://github.com/anotherwildo/beatpad/archive/refs/tags/plugin-v$pv.tar.gz")")
+for name in $(python3 -c "import json; c=json.load(open('$here/apps.json')); print(' '.join(r['name'] for r in c.get('rust', [])))"); do
+    read -r repo prefix < <(python3 -c "import json; c=json.load(open('$here/apps.json')); r=next(r for r in c['rust'] if r['name']=='$name'); print(r['repo'], r['tag_prefix'])")
+    ver=$(v "$name")
+    args+=("$name=$ver:$(sha "https://github.com/anotherwildo/$repo/archive/refs/tags/$prefix$ver.tar.gz")")
+done
 av=$(v python3-alsa-midi)
 args+=("python-alsa-midi=$av:$(sha "https://files.pythonhosted.org/packages/source/a/alsa-midi/alsa_midi-$av.tar.gz")")
 python3 "$here/aur/render.py" "$out" "${args[@]}"
@@ -32,7 +37,7 @@ if ! pacman -Si python-sounddevice >/dev/null 2>&1; then
 fi
 
 # Our own packages, dependencies first.
-for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin; do
+for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros; do
     echo "::group::$pkg"
     (cd "$out/$pkg" && as_builder makepkg -si --noconfirm --needed && as_builder sh -c 'makepkg --printsrcinfo > .SRCINFO')
     echo "::endgroup::"
@@ -49,5 +54,6 @@ for a in c["apps"]:
 import alsa_midi
 P
 test -f /usr/lib/clap/BeatPad.clap && echo "ok  beatpad-plugin"
+test -f /usr/lib/clap/Ouroboros.clap && test -x /usr/bin/ouroboros && echo "ok  ouroboros"
 for b in akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
 echo "All AUR packages built, installed and checked."
