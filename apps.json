@@ -1,237 +1,259 @@
 {
-  "maintainer": "anotherwildo <anotherwildo@williammaitland.net>",
-  "apps": [
-    {
-      "name": "akai-configurator",
-      "repo": "akai-configurator",
-      "tag_prefix": "v",
-      "license": "GPL-3.0-or-later",
-      "summary": "Preset editor for the Akai MIDImix and MPD218, with Bitwig script export",
-      "description": "Edit presets for the Akai MIDImix and Akai MPD218, send them to the controller, and build Bitwig Studio controller scripts that match your mappings.",
-      "section": "sound",
-      "desktop": "data/akai-configurator.desktop",
-      "icon": "data/akai-configurator.svg",
-      "deb_depends": [
-        "python3-pyside6.qtcore",
-        "python3-pyside6.qtgui",
-        "python3-pyside6.qtwidgets",
-        "alsa-utils"
-      ],
-      "deb_recommends": [],
-      "import": [
-        "akai_configurator",
-        "akai_configurator.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "pyside6",
-        "alsa-utils"
-      ],
-      "arch_optdepends": []
-    },
-    {
-      "name": "midi-bridge",
-      "repo": "midi-bridge",
-      "tag_prefix": "v",
-      "license": "MIT",
-      "summary": "Connect MIDI controllers to synths, with filtering, remap and transpose",
-      "description": "Route any MIDI controller to any synth on Linux, directly through ALSA or with channel remapping, transposition, velocity and message filters.",
-      "section": "sound",
-      "desktop": "data/midi-bridge.desktop",
-      "icon": "midibridge/icons/midi-bridge.svg",
-      "deb_depends": [
-        "python3-pyside6.qtcore",
-        "python3-pyside6.qtgui",
-        "python3-pyside6.qtwidgets",
-        "python3-alsa-midi"
-      ],
-      "deb_recommends": [],
-      "import": [
-        "midibridge",
-        "midibridge.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "pyside6",
-        "python-alsa-midi"
-      ],
-      "arch_optdepends": []
-    },
-    {
-      "name": "tae-control",
-      "repo": "tae-control",
-      "tag_prefix": "v",
-      "license": "MIT",
-      "summary": "Editor and controller for the BOSS WAZA Tube Amp Expander",
-      "description": "Edit every rig and unit setting of the BOSS WAZA Tube Amp Expander, switch rigs and blocks, keep presets for each song, and find free guitar and bass IRs.",
-      "section": "sound",
-      "desktop": "data/tae-control.desktop",
-      "icon": "taecontrol/icons/tae-control.svg",
-      "deb_depends": [
-        "python3-pyside6.qtcore",
-        "python3-pyside6.qtgui",
-        "python3-pyside6.qtwidgets",
-        "python3-alsa-midi",
-        "python3-numpy"
-      ],
-      "deb_recommends": [],
-      "import": [
-        "taecontrol",
-        "taecontrol.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "pyside6",
-        "python-alsa-midi",
-        "python-numpy"
-      ],
-      "arch_optdepends": []
-    },
-    {
-      "name": "tahuti",
-      "repo": "tahuti",
-      "tag_prefix": "v",
-      "license": "MIT",
-      "summary": "Thoth tarot companion: readings, correspondences and a library",
-      "description": "Draw Thoth tarot readings with elemental dignities, study the correspondences of all 78 cards, and search your own copies of Crowley's books.",
-      "section": "misc",
-      "desktop": "data/tahuti.desktop",
-      "icon": "tahuti/icons/tahuti.svg",
-      "deb_depends": [
-        "python3-pyside6.qtcore",
-        "python3-pyside6.qtgui",
-        "python3-pyside6.qtwidgets",
-        "python3-pypdf",
-        "fonts-noto-core"
-      ],
-      "deb_recommends": [],
-      "import": [
-        "tahuti",
-        "tahuti.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "pyside6",
-        "python-pypdf",
-        "noto-fonts"
-      ],
-      "arch_optdepends": []
-    },
-    {
-      "name": "verity-ripper",
-      "repo": "verity",
-      "tag_prefix": "v",
-      "license": "MIT",
-      "summary": "Secure, verified CD ripper (Test & Copy, AccurateRip, FLAC/WAV)",
-      "description": "Rip audio CDs accurately: every track is read twice, checked against AccurateRip, tagged from MusicBrainz and saved as verified FLAC or WAV with a full log.",
-      "section": "sound",
-      "desktop": "packaging/io.github.verity.Verity.desktop",
-      "icon": "",
-      "deb_depends": [
-        "python3-pyqt6",
-        "python3-mutagen",
-        "python3-numpy",
-        "cdparanoia",
-        "cdrdao",
-        "flac"
-      ],
-      "deb_recommends": [
-        "python3-libdiscid"
-      ],
-      "import": [
-        "verity",
-        "verity.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "python-pyqt6",
-        "python-mutagen",
-        "python-numpy",
-        "cdparanoia",
-        "cdrdao",
-        "flac"
-      ],
-      "arch_optdepends": [
-        "python-discid: faster disc lookup"
-      ]
-    },
-    {
-      "name": "beatpad",
-      "repo": "beatpad",
-      "tag_prefix": "v",
-      "license": "MIT",
-      "summary": "Drum machine for the Akai MPD218 with analog-modeled classic kits",
-      "description": "A 16-step drum machine played from the Akai MPD218, with 808, 909, CR-78 and LinnDrum-style kits, 64 patterns, fills and song mode.",
-      "section": "sound",
-      "desktop": "data/beatpad.desktop",
-      "icon": "beatpad/icons/beatpad.svg",
-      "deb_depends": [
-        "python3-pyside6.qtcore",
-        "python3-pyside6.qtgui",
-        "python3-pyside6.qtwidgets",
-        "python3-alsa-midi",
-        "python3-numpy",
-        "python3-sounddevice"
-      ],
-      "deb_recommends": [
-        "python3-scipy"
-      ],
-      "import": [
-        "beatpad",
-        "beatpad.gui"
-      ],
-      "arch_depends": [
-        "python",
-        "pyside6",
-        "python-alsa-midi",
-        "python-numpy",
-        "python-sounddevice"
-      ],
-      "arch_optdepends": [
-        "python-scipy: faster rendering of the analog-modeled kits"
-      ]
-    }
-  ],
-  "plugin": {
-    "name": "beatpad-plugin",
-    "repo": "beatpad",
-    "tag_prefix": "plugin-v",
-    "summary": "BeatPad drum machine as a CLAP and VST3 plugin (for Bitwig)",
-    "description": "The BeatPad drum machine as a CLAP and VST3 instrument plugin for Bitwig Studio and other Linux DAWs, locked to the host's tempo and transport."
+ "maintainer": "anotherwildo <anotherwildo@williammaitland.net>",
+ "apps": [
+  {
+   "name": "akai-configurator",
+   "repo": "akai-configurator",
+   "tag_prefix": "v",
+   "license": "GPL-3.0-or-later",
+   "summary": "Preset editor for the Akai MIDImix and MPD218, with Bitwig script export",
+   "description": "Edit presets for the Akai MIDImix and Akai MPD218, send them to the controller, and build Bitwig Studio controller scripts that match your mappings.",
+   "section": "sound",
+   "desktop": "data/akai-configurator.desktop",
+   "icon": "data/akai-configurator.svg",
+   "deb_depends": [
+    "python3-pyside6.qtcore",
+    "python3-pyside6.qtgui",
+    "python3-pyside6.qtwidgets",
+    "alsa-utils"
+   ],
+   "deb_recommends": [],
+   "import": [
+    "akai_configurator",
+    "akai_configurator.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "pyside6",
+    "alsa-utils"
+   ],
+   "arch_optdepends": []
   },
-  "pylibs": [
-    {
-      "name": "python3-alsa-midi",
-      "arch_name": "python-alsa-midi",
-      "pypi": "alsa-midi",
-      "version": "1.0.4",
-      "env": {
-        "PY_ALSA_MIDI_NO_COMPILE": "1"
-      },
-      "license": "MIT",
-      "deb_depends": [
-        "python3-cffi",
-        "libasound2t64 | libasound2"
-      ],
-      "homepage": "https://github.com/Jajcus/python-alsa-midi",
-      "import": "alsa_midi",
-      "summary": "Python interface to the ALSA MIDI sequencer",
-      "description": "Pythonic interface to the ALSA sequencer API (pure Python, uses cffi). Packaged here for Wildo's apps."
-    },
-    {
-      "name": "python3-sounddevice",
-      "pypi": "sounddevice",
-      "version": "0.5.6",
-      "env": {},
-      "license": "MIT",
-      "deb_depends": [
-        "python3-cffi",
-        "libportaudio2"
-      ],
-      "homepage": "https://python-sounddevice.readthedocs.io/",
-      "import": "_sounddevice",
-      "summary": "Play and record sound with Python (PortAudio)",
-      "description": "Python bindings for PortAudio. Packaged here for BeatPad on systems whose own repositories don't have it; your distribution's version is used instead when it has one."
-    }
-  ]
+  {
+   "name": "midi-bridge",
+   "repo": "midi-bridge",
+   "tag_prefix": "v",
+   "license": "MIT",
+   "summary": "Connect MIDI controllers to synths, with filtering, remap and transpose",
+   "description": "Route any MIDI controller to any synth on Linux, directly through ALSA or with channel remapping, transposition, velocity and message filters.",
+   "section": "sound",
+   "desktop": "data/midi-bridge.desktop",
+   "icon": "midibridge/icons/midi-bridge.svg",
+   "deb_depends": [
+    "python3-pyside6.qtcore",
+    "python3-pyside6.qtgui",
+    "python3-pyside6.qtwidgets",
+    "python3-alsa-midi"
+   ],
+   "deb_recommends": [],
+   "import": [
+    "midibridge",
+    "midibridge.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "pyside6",
+    "python-alsa-midi"
+   ],
+   "arch_optdepends": []
+  },
+  {
+   "name": "tae-control",
+   "repo": "tae-control",
+   "tag_prefix": "v",
+   "license": "MIT",
+   "summary": "Editor and controller for the BOSS WAZA Tube Amp Expander",
+   "description": "Edit every rig and unit setting of the BOSS WAZA Tube Amp Expander, switch rigs and blocks, keep presets for each song, and find free guitar and bass IRs.",
+   "section": "sound",
+   "desktop": "data/tae-control.desktop",
+   "icon": "taecontrol/icons/tae-control.svg",
+   "deb_depends": [
+    "python3-pyside6.qtcore",
+    "python3-pyside6.qtgui",
+    "python3-pyside6.qtwidgets",
+    "python3-alsa-midi",
+    "python3-numpy"
+   ],
+   "deb_recommends": [],
+   "import": [
+    "taecontrol",
+    "taecontrol.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "pyside6",
+    "python-alsa-midi",
+    "python-numpy"
+   ],
+   "arch_optdepends": []
+  },
+  {
+   "name": "tahuti",
+   "repo": "tahuti",
+   "tag_prefix": "v",
+   "license": "MIT",
+   "summary": "Thoth tarot companion: readings, correspondences and a library",
+   "description": "Draw Thoth tarot readings with elemental dignities, study the correspondences of all 78 cards, and search your own copies of Crowley's books.",
+   "section": "misc",
+   "desktop": "data/tahuti.desktop",
+   "icon": "tahuti/icons/tahuti.svg",
+   "deb_depends": [
+    "python3-pyside6.qtcore",
+    "python3-pyside6.qtgui",
+    "python3-pyside6.qtwidgets",
+    "python3-pypdf",
+    "fonts-noto-core"
+   ],
+   "deb_recommends": [],
+   "import": [
+    "tahuti",
+    "tahuti.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "pyside6",
+    "python-pypdf",
+    "noto-fonts"
+   ],
+   "arch_optdepends": []
+  },
+  {
+   "name": "verity-ripper",
+   "repo": "verity",
+   "tag_prefix": "v",
+   "license": "MIT",
+   "summary": "Secure, verified CD ripper (Test & Copy, AccurateRip, FLAC/WAV)",
+   "description": "Rip audio CDs accurately: every track is read twice, checked against AccurateRip, tagged from MusicBrainz and saved as verified FLAC or WAV with a full log.",
+   "section": "sound",
+   "desktop": "packaging/io.github.verity.Verity.desktop",
+   "icon": "",
+   "deb_depends": [
+    "python3-pyqt6",
+    "python3-mutagen",
+    "python3-numpy",
+    "cdparanoia",
+    "cdrdao",
+    "flac"
+   ],
+   "deb_recommends": [
+    "python3-libdiscid"
+   ],
+   "import": [
+    "verity",
+    "verity.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "python-pyqt6",
+    "python-mutagen",
+    "python-numpy",
+    "cdparanoia",
+    "cdrdao",
+    "flac"
+   ],
+   "arch_optdepends": [
+    "python-discid: faster disc lookup"
+   ]
+  },
+  {
+   "name": "beatpad",
+   "repo": "beatpad",
+   "tag_prefix": "v",
+   "license": "MIT",
+   "summary": "Drum machine for the Akai MPD218 with analog-modeled classic kits",
+   "description": "A 16-step drum machine played from the Akai MPD218, with 808, 909, CR-78 and LinnDrum-style kits, 64 patterns, fills and song mode.",
+   "section": "sound",
+   "desktop": "data/beatpad.desktop",
+   "icon": "beatpad/icons/beatpad.svg",
+   "deb_depends": [
+    "python3-pyside6.qtcore",
+    "python3-pyside6.qtgui",
+    "python3-pyside6.qtwidgets",
+    "python3-alsa-midi",
+    "python3-numpy",
+    "python3-sounddevice"
+   ],
+   "deb_recommends": [
+    "python3-scipy"
+   ],
+   "import": [
+    "beatpad",
+    "beatpad.gui"
+   ],
+   "arch_depends": [
+    "python",
+    "pyside6",
+    "python-alsa-midi",
+    "python-numpy",
+    "python-sounddevice"
+   ],
+   "arch_optdepends": [
+    "python-scipy: faster rendering of the analog-modeled kits"
+   ]
+  }
+ ],
+ "plugin": {
+  "name": "beatpad-plugin",
+  "repo": "beatpad",
+  "tag_prefix": "plugin-v",
+  "summary": "BeatPad drum machine as a CLAP and VST3 plugin (for Bitwig)",
+  "description": "The BeatPad drum machine as a CLAP and VST3 instrument plugin for Bitwig Studio and other Linux DAWs, locked to the host's tempo and transport."
+ },
+ "pylibs": [
+  {
+   "name": "python3-alsa-midi",
+   "arch_name": "python-alsa-midi",
+   "pypi": "alsa-midi",
+   "version": "1.0.4",
+   "env": {
+    "PY_ALSA_MIDI_NO_COMPILE": "1"
+   },
+   "license": "MIT",
+   "deb_depends": [
+    "python3-cffi",
+    "libasound2t64 | libasound2"
+   ],
+   "homepage": "https://github.com/Jajcus/python-alsa-midi",
+   "import": "alsa_midi",
+   "summary": "Python interface to the ALSA MIDI sequencer",
+   "description": "Pythonic interface to the ALSA sequencer API (pure Python, uses cffi). Packaged here for Wildo's apps."
+  },
+  {
+   "name": "python3-sounddevice",
+   "pypi": "sounddevice",
+   "version": "0.5.6",
+   "env": {},
+   "license": "MIT",
+   "deb_depends": [
+    "python3-cffi",
+    "libportaudio2"
+   ],
+   "homepage": "https://python-sounddevice.readthedocs.io/",
+   "import": "_sounddevice",
+   "summary": "Play and record sound with Python (PortAudio)",
+   "description": "Python bindings for PortAudio. Packaged here for BeatPad on systems whose own repositories don't have it; your distribution's version is used instead when it has one."
+  }
+ ],
+ "rust": [
+  {
+   "name": "ouroboros",
+   "repo": "ouroboros",
+   "tag_prefix": "v",
+   "summary": "Six-track live looper (RC-600 style) with CLAP/VST3 plugin, for the MC6 Pro",
+   "description": "A six-track live looper in the style of the BOSS RC-600, as an app and as CLAP and VST3 plugins for Bitwig Studio and other DAWs. It writes a ready-made bank to a Morningstar MC6 Pro and shows each track's state on the switch lights.",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "alsa-lib",
+    "libgl",
+    "libx11",
+    "libxcb",
+    "wayland"
+   ],
+   "arch_optdepends": [
+    "pipewire-jack: audio for the standalone app (or jack2)"
+   ]
+  }
+ ]
 }

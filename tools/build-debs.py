@@ -46,3 +46,8 @@ if "--no-plugin" not in sys.argv:
     v = versions[p["name"]]
     src = github_src(p["repo"], p["tag_prefix"] + v)
     subprocess.run([str(ROOT / "debian/build-plugin-deb.sh"), str(src), v, str(out)], check=True)
+
+for r in CONF.get("rust", []):
+    v = versions[r["name"]]
+    src = github_src(r["repo"], r["tag_prefix"] + v)
+    subprocess.run([str(ROOT / "debian/build-rust-deb.sh"), r["name"], str(src), v, str(out)], check=True)
