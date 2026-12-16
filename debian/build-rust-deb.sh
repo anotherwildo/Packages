@@ -1,7 +1,7 @@
 #!/bin/sh
-# Build the .deb of a Rust app that is also a CLAP/VST3 plugin (Ouroboros).
+# Build the .deb of a Rust app that is also a CLAP/VST3 plugin (Ouroboros, Orpheus).
 #   build-rust-deb.sh <name> <source dir> <version> <out dir>
-# Needs cargo and: libasound2-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
+# Needs cargo, g++, clang, libclang-dev and: libasound2-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
 set -eu
 name=$1; src=$(cd "$2" && pwd); ver=$3; out=$(mkdir -p "$4" && cd "$4" && pwd)
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,7 +27,7 @@ Architecture: amd64
 Maintainer: {c['maintainer']}
 Section: sound
 Priority: optional
-Depends: {r['deb_depends']}
+Depends: {r['deb_depends']}{chr(10) + 'Recommends: ' + r['deb_recommends'] if r.get('deb_recommends') else ''}
 Homepage: https://github.com/anotherwildo/{r['repo']}
 Installed-Size: {sys.argv[4]}
 Description: {r['summary']}
