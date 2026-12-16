@@ -254,6 +254,28 @@
    "arch_optdepends": [
     "pipewire-jack: audio for the standalone app (or jack2)"
    ]
+  },
+  {
+   "name": "orpheus",
+   "repo": "orpheus",
+   "tag_prefix": "v",
+   "summary": "Learn songs by ear: stems, slow-down, tab and sheet music, jam-along and tuner (app + CLAP/VST3)",
+   "description": "Splits songs into stems with Demucs on your own computer, transcribes them to tab for guitar and bass and to notation for keys, horns and drums, and finds the beat, key and chords. Practice with slow-down that keeps the pitch, A-B loops with a speed trainer, play-along scoring, a generated backing band and a tuner. Works as an app and as CLAP and VST3 plugins.",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libstdc++6, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
+   "deb_recommends": "python3, python3-venv",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "alsa-lib",
+    "libgl",
+    "libx11",
+    "libxcb",
+    "wayland"
+   ],
+   "arch_optdepends": [
+    "pipewire-jack: audio for the standalone app (or jack2)",
+    "python: stem separation (Demucs, set up from the app)"
+   ]
   }
  ]
 }
