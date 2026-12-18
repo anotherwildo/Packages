@@ -1,14 +1,17 @@
 #!/bin/sh
 # Build the .deb of a Rust app that is also a CLAP/VST3 plugin (Ouroboros, Orpheus).
 #   build-rust-deb.sh <name> <source dir> <version> <out dir>
-# Needs cargo, g++, clang, libclang-dev and: libasound2-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
+# Needs cargo, g++, clang, libclang-dev and: libopus-dev libasound2-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
 set -eu
 name=$1; src=$(cd "$2" && pwd); ver=$3; out=$(mkdir -p "$4" && cd "$4" && pwd)
 here=$(cd "$(dirname "$0")/.." && pwd)
 title=$(printf '%s' "$name" | sed 's/^./\U&/')
-(cd "$src" && cargo build --release --locked)
+extra=$(python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(" ".join(next(r for r in c["rust"] if r["name"]==sys.argv[2]).get("extra_bins",[])))' "$here/apps.json" "$name")
+pkgs="-p $name"; for b in $extra; do pkgs="$pkgs -p $b"; done
+(cd "$src" && cargo build --release --locked $pkgs)
 root=$(mktemp -d)
 install -Dm755 "$src/target/release/$name" "$root/usr/bin/$name"
+for b in $extra; do install -Dm755 "$src/target/release/$b" "$root/usr/bin/$b"; done
 install -Dm644 "$src/target/release/lib$name.so" "$root/usr/lib/clap/$title.clap"
 mkdir -p "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux"
 ln -s "../../../../clap/$title.clap" "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux/$title.so"
