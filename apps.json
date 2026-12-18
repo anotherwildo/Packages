@@ -241,7 +241,7 @@
    "tag_prefix": "v",
    "summary": "Six-track live looper (RC-600 style) with CLAP/VST3 plugin, for the MC6 Pro",
    "description": "A six-track live looper in the style of the BOSS RC-600, as an app and as CLAP and VST3 plugins for Bitwig Studio and other DAWs. It writes a ready-made bank to a Morningstar MC6 Pro and shows each track's state on the switch lights.",
-   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libopus0, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
    "arch_depends": [
     "glibc",
     "gcc-libs",
@@ -249,10 +249,14 @@
     "libgl",
     "libx11",
     "libxcb",
-    "wayland"
+    "wayland",
+    "opus"
    ],
    "arch_optdepends": [
     "pipewire-jack: audio for the standalone app (or jack2)"
+   ],
+   "extra_bins": [
+    "ouroboros-jam"
    ]
   },
   {
