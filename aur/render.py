@@ -8,6 +8,7 @@ the command line (the workflow looks up the newest tags and downloads the
 source tarballs to checksum them).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,8 +21,16 @@ def q(items):
     return " ".join(f"'{i}'" for i in items)
 
 
+def is_native(a, ver):
+    """Whether this version of the app has a compiled Rust core (built by maturin)."""
+    since = a.get("native_since")
+    num = lambda v: tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+    return bool(since) and num(ver) >= num(since)
+
+
 def app_pkgbuild(a, ver, sha):
     repo = a["repo"]
+    native = is_native(a, ver)
     desktop = Path(a["desktop"]).name if a["desktop"] else ""
     lines = [
         MAINT,
@@ -30,18 +39,31 @@ def app_pkgbuild(a, ver, sha):
         f"pkgver={ver}",
         "pkgrel=1",
         f"pkgdesc=\"{a['summary']}\"",
-        "arch=('any')",
+        # apps with a compiled Rust core (built by maturin) are per-architecture
+        "arch=('x86_64')" if native else "arch=('any')",
         f"url=\"https://github.com/anotherwildo/{repo}\"",
         f"license=('{a['license']}')",
         f"depends=({q(a['arch_depends'])})",
     ]
     if a["arch_optdepends"]:
         lines.append(f"optdepends=({q(a['arch_optdepends'])})")
+    make = ["python-build", "python-installer", "python-wheel"]
+    make += ["python-maturin", "cargo"] if native else ["python-setuptools"]
     lines += [
-        "makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')",
+        f"makedepends=({q(make)})",
         f"source=(\"$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/{a['tag_prefix']}$pkgver.tar.gz\")",
         f"sha256sums=('{sha}')",
         "",
+    ]
+    if native:
+        lines += [
+            "prepare() {",
+            f"  cd \"{repo}-$pkgver\"",
+            "  cargo fetch --locked --target \"$(rustc -vV | sed -n 's/host: //p')\"",
+            "}",
+            "",
+        ]
+    lines += [
         "build() {",
         f"  cd \"{repo}-$pkgver\"",
         "  python -m build --wheel --no-isolation",
