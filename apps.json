@@ -55,7 +55,8 @@
     "pyside6",
     "python-alsa-midi"
    ],
-   "arch_optdepends": []
+   "arch_optdepends": [],
+   "native_since": "0.2.0"
   },
   {
    "name": "tae-control",

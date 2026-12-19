@@ -6,11 +6,15 @@
 
 Apps and libraries are built into a wheel, unpacked into /usr/lib/python3/dist-packages,
 and given /usr/bin launchers for its entry points, its desktop file and icon.
-The packages are "Architecture: all" and work on Debian 13 and Ubuntu 26.04.
+The packages are "Architecture: all" and work on Debian 13 and Ubuntu 26.04,
+except apps with a compiled Rust core (built by maturin into one abi3 wheel,
+from the version given as "native_since" in apps.json): those are built for
+this machine's architecture.
 """
 import configparser
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,14 +26,35 @@ ROOT = Path(__file__).resolve().parent.parent
 CONF = json.loads((ROOT / "apps.json").read_text())
 
 
-def build_wheel(src: Path, env=None) -> Path:
+def build_wheel(src: Path, env=None, native=False) -> Path:
     out = Path(tempfile.mkdtemp(prefix="wheel-"))
     subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "-w", str(out), str(src)],
                    check=True, env={**os.environ, **(env or {})})
     wheels = list(out.glob("*.whl"))
-    if len(wheels) != 1 or not wheels[0].name.endswith("-none-any.whl"):
+    if len(wheels) != 1:
+        sys.exit(f"expected one wheel, got {wheels}")
+    name = wheels[0].name
+    if native:
+        # one compiled module for every Python 3 (abi3), so it suits any distribution's Python
+        if "-abi3-" not in name:
+            sys.exit(f"expected an abi3 wheel, got {name}")
+    elif not name.endswith("-none-any.whl"):
         sys.exit(f"expected one pure-Python wheel, got {wheels}")
     return wheels[0]
+
+
+def version_tuple(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def is_native(app: dict, version: str) -> bool:
+    """Whether this version of the app has a compiled core."""
+    since = app.get("native_since")
+    return bool(since) and version_tuple(version) >= version_tuple(since)
+
+
+def deb_arch() -> str:
+    return subprocess.run(["dpkg", "--print-architecture"], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def unpack_wheel(whl: Path, root: Path) -> dict:
@@ -126,7 +151,8 @@ def dpkg_deb(root: Path, out: Path, pkg: str, version: str, arch: str) -> Path:
 def build_app(name: str, src: Path, version: str, out: Path) -> Path:
     app = next(a for a in CONF["apps"] if a["name"] == name)
     root = Path(tempfile.mkdtemp(prefix=f"{name}-root-"))
-    eps = unpack_wheel(build_wheel(src), root)
+    native = is_native(app, version)
+    eps = unpack_wheel(build_wheel(src, native=native), root)
     launchers(root, eps)
     if app["desktop"]:
         d = root / "usr/share/applications"
@@ -142,15 +168,16 @@ def build_app(name: str, src: Path, version: str, out: Path) -> Path:
     scripts(root, name, top)
     fix_perms(root)
     deb_version = f"{version}-1"
+    arch = deb_arch() if native else "all"
     control(root, {
-        "Package": name, "Version": deb_version, "Architecture": "all",
+        "Package": name, "Version": deb_version, "Architecture": arch,
         "Maintainer": CONF["maintainer"], "Section": app["section"], "Priority": "optional",
-        "Depends": ", ".join(["python3 (>= 3.10)"] + app["deb_depends"]),
+        "Depends": ", ".join(["python3 (>= 3.10)"] + (["libc6"] if native else []) + app["deb_depends"]),
         "Recommends": ", ".join(app["deb_recommends"]),
         "Homepage": f"https://github.com/anotherwildo/{app['repo']}",
         "Description": f"{app['summary']}\n " + app["description"],
     })
-    return dpkg_deb(root, out, name, deb_version, "all")
+    return dpkg_deb(root, out, name, deb_version, arch)
 
 
 def build_pylib(name: str, src: Path, out: Path) -> Path:
