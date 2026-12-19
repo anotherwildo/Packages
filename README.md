@@ -1,7 +1,7 @@
 # Wildo's apps: Linux packages
 
 Packages of [Wildo's Linux apps](https://williammaitland.net/apps) for Debian, Ubuntu and Arch:
-Akai Configurator, MIDI Bridge, TAE Control, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio and Orpheus.
+Akai Configurator, MIDI Bridge, TAE Control and the TAE Control plugin, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio and Orpheus.
 (Fedora packages are built on Copr from each app's own repository.)
 
 ## Install
@@ -24,6 +24,7 @@ sudo apt install beatpad beatpad-plugin
 | `akai-configurator` | Akai Configurator |
 | `midi-bridge` | MIDI Bridge |
 | `tae-control` | TAE Control |
+| `tae-control-plugin` | TAE Control as a CLAP/VST3 plugin |
 | `tahuti` | Tahuti |
 | `verity-ripper` | Verity (the command is `verity`) |
 | `beatpad` | BeatPad |

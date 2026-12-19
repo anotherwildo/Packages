@@ -322,6 +322,41 @@
     "ouroboros-pedalboard"
    ],
    "license": "GPL-3.0-or-later"
+  },
+  {
+   "name": "tae-control-plugin",
+   "repo": "tae-control",
+   "tag_prefix": "v",
+   "summary": "TAE Control as a CLAP/VST3 plugin for the BOSS WAZA Tube Amp Expander",
+   "description": "Control the BOSS WAZA Tube Amp Expander from any Linux DAW or audio app that loads CLAP or VST3 plugins: switch rigs and set the cabinet and mics, user IRs, compressor, delay, reverb, EQ and levels, automate them and keep them with the project. Audio passes through unchanged. Includes the same window as a standalone app.",
+   "dir": "plugin",
+   "cargo_packages": [
+    "tae-plugin"
+   ],
+   "bins": {
+    "tae-control-plugin": "tae-control-plugin"
+   },
+   "plugin": {
+    "lib": "tae_plugin",
+    "title": "TAE-Control"
+   },
+   "data": [],
+   "readme": "plugin/README.md",
+   "license_file": "plugin/LICENSE-GPL-3.0",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1",
+   "deb_recommends": "tae-control",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "alsa-lib",
+    "libgl",
+    "libx11",
+    "libxcb"
+   ],
+   "arch_optdepends": [
+    "tae-control: the full editor app",
+    "pipewire-jack: audio for the standalone window (or jack2)"
+   ]
   }
  ]
 }

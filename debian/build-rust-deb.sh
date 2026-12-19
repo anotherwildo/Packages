@@ -18,19 +18,21 @@ elif what == "data": print(" ".join(l["data"]))
 else: print(l[what])
 P
 }
-(cd "$src" && cargo build --release --locked $(lay packages))
+ws="$src/$(lay dir)"
+(cd "$ws" && cargo build --release --locked $(lay packages))
 root=$(mktemp -d)
-lay bins | while read -r b dest; do install -Dm755 "$src/target/release/$b" "$root/usr/bin/$dest"; done
+lay bins | while read -r b dest; do install -Dm755 "$ws/target/release/$b" "$root/usr/bin/$dest"; done
 lib=$(lay lib); title=$(lay title)
-install -Dm644 "$src/target/release/lib$lib.so" "$root/usr/lib/clap/$title.clap"
+install -Dm644 "$ws/target/release/lib$lib.so" "$root/usr/lib/clap/$title.clap"
 mkdir -p "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux"
 ln -s "../../../../clap/$title.clap" "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux/$title.so"
 for d in $(lay data); do
+    [ -n "$d" ] || continue
     install -Dm644 "$src/data/$d.desktop" "$root/usr/share/applications/$d.desktop"
     install -Dm644 "$src/data/$d.svg" "$root/usr/share/icons/hicolor/scalable/apps/$d.svg"
 done
 mkdir -p "$root/usr/share/doc/$name" "$root/DEBIAN"
-cp "$src/README.md" "$root/usr/share/doc/$name/"
+cp "$src/$(lay readme)" "$root/usr/share/doc/$name/README.md"
 printf 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\nUpstream-Name: %s\n\nFiles: *\nLicense: GPL-3.0-or-later\n See /usr/share/common-licenses/GPL-3.\n' "$name" > "$root/usr/share/doc/$name/copyright"
 size=$(du -sk "$root/usr" | cut -f1)
 python3 - "$here/apps.json" "$name" "$ver" "$size" > "$root/DEBIAN/control" <<'P'
