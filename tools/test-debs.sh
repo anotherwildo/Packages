@@ -45,4 +45,15 @@ if ls "$debs"/ouroboros_*.deb >/dev/null 2>&1; then
     done
     echo "ok  ouroboros"
 fi
+if ls "$debs"/ouroboros-studio_*.deb >/dev/null 2>&1; then
+    test -x /usr/bin/ouroboros-studio
+    test -x /usr/bin/ouroboros-pedalboard
+    test -f "/usr/lib/clap/Ouroboros Pedalboard.clap"
+    test -e "/usr/lib/vst3/Ouroboros Pedalboard.vst3/Contents/x86_64-linux/Ouroboros Pedalboard.so"
+    for f in /usr/bin/ouroboros-studio /usr/bin/ouroboros-pedalboard "/usr/lib/clap/Ouroboros Pedalboard.clap"; do
+        ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
+    done
+    ouroboros-studio render 2>&1 | grep -q "render BOARD"
+    echo "ok  ouroboros-studio"
+fi
 echo "All packages installed and checked on $(. /etc/os-release; echo "$PRETTY_NAME")"
