@@ -1,22 +1,34 @@
 #!/bin/sh
-# Build the .deb of a Rust app that is also a CLAP/VST3 plugin (Ouroboros, Orpheus).
+# Build the .deb of a Rust app that is also a CLAP/VST3 plugin (Ouroboros, Orpheus,
+# Ouroboros Studio). What it installs comes from apps.json (aur/render.py's rust_layout).
 #   build-rust-deb.sh <name> <source dir> <version> <out dir>
-# Needs cargo, g++, clang, libclang-dev and: libopus-dev libasound2-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
+# Needs cargo, g++, clang, libclang-dev and: libopus-dev libasound2-dev libjack-jackd2-dev liblilv-dev libxcursor-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcb1-dev libgl-dev libwayland-dev pkg-config
 set -eu
 name=$1; src=$(cd "$2" && pwd); ver=$3; out=$(mkdir -p "$4" && cd "$4" && pwd)
 here=$(cd "$(dirname "$0")/.." && pwd)
-title=$(printf '%s' "$name" | sed 's/^./\U&/')
-extra=$(python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(" ".join(next(r for r in c["rust"] if r["name"]==sys.argv[2]).get("extra_bins",[])))' "$here/apps.json" "$name")
-pkgs="-p $name"; for b in $extra; do pkgs="$pkgs -p $b"; done
-(cd "$src" && cargo build --release --locked $pkgs)
+lay() { python3 - "$here" "$name" "$1" <<'P'
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/aur")
+from render import CONF, rust_layout
+r = next(r for r in CONF["rust"] if r["name"] == sys.argv[2]); l = rust_layout(r)
+what = sys.argv[3]
+if what == "packages": print(" ".join("-p " + p for p in l["packages"]))
+elif what == "bins": print("\n".join(f"{s} {d}" for s, d in l["bins"].items()))
+elif what == "data": print(" ".join(l["data"]))
+else: print(l[what])
+P
+}
+(cd "$src" && cargo build --release --locked $(lay packages))
 root=$(mktemp -d)
-install -Dm755 "$src/target/release/$name" "$root/usr/bin/$name"
-for b in $extra; do install -Dm755 "$src/target/release/$b" "$root/usr/bin/$b"; done
-install -Dm644 "$src/target/release/lib$name.so" "$root/usr/lib/clap/$title.clap"
+lay bins | while read -r b dest; do install -Dm755 "$src/target/release/$b" "$root/usr/bin/$dest"; done
+lib=$(lay lib); title=$(lay title)
+install -Dm644 "$src/target/release/lib$lib.so" "$root/usr/lib/clap/$title.clap"
 mkdir -p "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux"
 ln -s "../../../../clap/$title.clap" "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux/$title.so"
-install -Dm644 "$src/data/$name.desktop" "$root/usr/share/applications/$name.desktop"
-install -Dm644 "$src/data/$name.svg" "$root/usr/share/icons/hicolor/scalable/apps/$name.svg"
+for d in $(lay data); do
+    install -Dm644 "$src/data/$d.desktop" "$root/usr/share/applications/$d.desktop"
+    install -Dm644 "$src/data/$d.svg" "$root/usr/share/icons/hicolor/scalable/apps/$d.svg"
+done
 mkdir -p "$root/usr/share/doc/$name" "$root/DEBIAN"
 cp "$src/README.md" "$root/usr/share/doc/$name/"
 printf 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\nUpstream-Name: %s\n\nFiles: *\nLicense: GPL-3.0-or-later\n See /usr/share/common-licenses/GPL-3.\n' "$name" > "$root/usr/share/doc/$name/copyright"

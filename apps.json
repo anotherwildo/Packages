@@ -281,6 +281,47 @@
     "pipewire-jack: audio for the standalone app (or jack2)",
     "python: stem separation (Demucs, set up from the app)"
    ]
+  },
+  {
+   "name": "ouroboros-studio",
+   "repo": "ouroboros-studio",
+   "tag_prefix": "v",
+   "summary": "Looper studio with instrument rooms and a virtual pedalboard (app + CLAP/VST3 pedalboard)",
+   "description": "Instrument rooms, each with its own pedalboard, played from a browser on any device. The pedalboard has 65 pedal types (drives, modulation, wahs and filters, pitch, rack delays, reverbs and compressors, NAM amps, cabinet IRs, LV2 plugins and hardware inserts), reorderable with presets and an expression pedal. The board is also a standalone app and CLAP and VST3 plugins.",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, liblilv-0-0, libgl1, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxkbcommon-x11-0, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0, xdg-utils",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "alsa-lib",
+    "lilv",
+    "libgl",
+    "libx11",
+    "libxcb",
+    "libxcursor",
+    "libxkbcommon-x11",
+    "wayland",
+    "xdg-utils"
+   ],
+   "arch_optdepends": [
+    "pipewire-jack: audio (or jack2)"
+   ],
+   "cargo_packages": [
+    "ouroboros-studio",
+    "ouroboros-pedalboard"
+   ],
+   "bins": {
+    "ouroboros-studio": "ouroboros-studio",
+    "ouroboros_pedalboard": "ouroboros-pedalboard"
+   },
+   "plugin": {
+    "lib": "ouroboros_pedalboard",
+    "title": "Ouroboros Pedalboard"
+   },
+   "data": [
+    "ouroboros-studio",
+    "ouroboros-pedalboard"
+   ],
+   "license": "GPL-3.0-or-later"
   }
  ]
 }
