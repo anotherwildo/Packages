@@ -54,6 +54,30 @@ if ls "$debs"/ouroboros-studio_*.deb >/dev/null 2>&1; then
         ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
     done
     ouroboros-studio render 2>&1 | grep -q "render BOARD"
+    if [ -e "/usr/lib/clap/Ouroboros Vocal Booth.clap" ]; then
+        test -x /usr/bin/ouroboros-vocal-booth
+        test -e "/usr/lib/vst3/Ouroboros Vocal Booth.vst3/Contents/x86_64-linux/Ouroboros Vocal Booth.so"
+        for f in /usr/bin/ouroboros-vocal-booth "/usr/lib/clap/Ouroboros Vocal Booth.clap"; do
+            ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
+        done
+        echo "ok  ouroboros-vocal-booth"
+    fi
     echo "ok  ouroboros-studio"
+fi
+if ls "$debs"/ouroboros-synth_*.deb >/dev/null 2>&1; then
+    test -x /usr/bin/ouroboros-synth
+    test -e "/usr/lib/vst3/Ouroboros Synth.vst3/Contents/x86_64-linux/Ouroboros Synth.so"
+    for f in /usr/bin/ouroboros-synth "/usr/lib/clap/Ouroboros Synth.clap"; do
+        ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
+    done
+    echo "ok  ouroboros-synth"
+fi
+if ls "$debs"/ouroboros-suite_*.deb >/dev/null 2>&1; then
+    # every app the suite asks for must be installable
+    suite=$(ls "$debs"/ouroboros-suite_*.deb)
+    for p in $( (dpkg-deb -f "$suite" Depends; dpkg-deb -f "$suite" Recommends) | tr ',' ' '); do
+        dpkg -s "$p" >/dev/null 2>&1 || { echo "suite member $p is not installed"; exit 1; }
+    done
+    echo "ok  ouroboros-suite"
 fi
 echo "All packages installed and checked on $(. /etc/os-release; echo "$PRETTY_NAME")"

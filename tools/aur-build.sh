@@ -23,6 +23,7 @@ for name in $(python3 -c "import json; c=json.load(open('$here/apps.json')); pri
     ver=$(v "$name")
     args+=("$name=$ver:$(sha "https://github.com/anotherwildo/$repo/archive/refs/tags/$prefix$ver.tar.gz")")
 done
+args+=("ouroboros-suite=$(v ouroboros-suite)")
 av=$(v python3-alsa-midi)
 args+=("python-alsa-midi=$av:$(sha "https://files.pythonhosted.org/packages/source/a/alsa-midi/alsa_midi-$av.tar.gz")")
 python3 "$here/aur/render.py" "$out" "${args[@]}"
@@ -37,7 +38,7 @@ if ! pacman -Si python-sounddevice >/dev/null 2>&1; then
 fi
 
 # Our own packages, dependencies first.
-for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin; do
+for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin ouroboros-synth ouroboros-suite; do
     echo "::group::$pkg"
     (cd "$out/$pkg" && as_builder makepkg -si --noconfirm --needed && as_builder sh -c 'makepkg --printsrcinfo > .SRCINFO')
     echo "::endgroup::"
@@ -56,5 +57,8 @@ P
 test -f /usr/lib/clap/BeatPad.clap && echo "ok  beatpad-plugin"
 test -f /usr/lib/clap/Ouroboros.clap && test -x /usr/bin/ouroboros && echo "ok  ouroboros"
 test -f "/usr/lib/clap/Ouroboros Pedalboard.clap" && test -x /usr/bin/ouroboros-studio && test -x /usr/bin/ouroboros-pedalboard && echo "ok  ouroboros-studio"
+test -f "/usr/lib/clap/Ouroboros Vocal Booth.clap" && test -x /usr/bin/ouroboros-vocal-booth && echo "ok  ouroboros-vocal-booth"
+test -f "/usr/lib/clap/Ouroboros Synth.clap" && test -x /usr/bin/ouroboros-synth && echo "ok  ouroboros-synth"
+pacman -Q ouroboros-suite && echo "ok  ouroboros-suite"
 for b in akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
 echo "All AUR packages built, installed and checked."

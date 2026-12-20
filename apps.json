@@ -286,8 +286,8 @@
    "name": "ouroboros-studio",
    "repo": "ouroboros-studio",
    "tag_prefix": "v",
-   "summary": "Looper studio with instrument rooms and a virtual pedalboard (app + CLAP/VST3 pedalboard)",
-   "description": "Instrument rooms, each with its own pedalboard, played from a browser on any device. The pedalboard has 65 pedal types (drives, modulation, wahs and filters, pitch, rack delays, reverbs and compressors, NAM amps, cabinet IRs, LV2 plugins and hardware inserts), reorderable with presets and an expression pedal. The board is also a standalone app and CLAP and VST3 plugins.",
+   "summary": "Looper studio with instrument rooms, a virtual pedalboard and a vocal booth (apps + CLAP/VST3)",
+   "description": "Instrument rooms, each with its own pedalboard, played from a browser on any device. The pedalboard has 65 pedal types (drives, modulation, wahs and filters, pitch, rack delays, reverbs and compressors, NAM amps, cabinet IRs, LV2 plugins and hardware inserts), reorderable with presets and an expression pedal. The board is also a standalone app and CLAP and VST3 plugins, and so is Ouroboros Vocal Booth, a vocal chain in a room.",
    "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, liblilv-0-0, libgl1, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxkbcommon-x11-0, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0, xdg-utils",
    "arch_depends": [
     "glibc",
@@ -307,21 +307,65 @@
    ],
    "cargo_packages": [
     "ouroboros-studio",
-    "ouroboros-pedalboard"
+    "ouroboros-pedalboard",
+    "ouroboros-vocal-booth"
    ],
    "bins": {
     "ouroboros-studio": "ouroboros-studio",
-    "ouroboros_pedalboard": "ouroboros-pedalboard"
-   },
-   "plugin": {
-    "lib": "ouroboros_pedalboard",
-    "title": "Ouroboros Pedalboard"
+    "ouroboros_pedalboard": "ouroboros-pedalboard",
+    "ouroboros_vocal_booth": "ouroboros-vocal-booth"
    },
    "data": [
     "ouroboros-studio",
-    "ouroboros-pedalboard"
+    "ouroboros-pedalboard",
+    "ouroboros-vocal-booth"
    ],
-   "license": "GPL-3.0-or-later"
+   "license": "GPL-3.0-or-later",
+   "plugins": [
+    {
+     "lib": "ouroboros_pedalboard",
+     "title": "Ouroboros Pedalboard"
+    },
+    {
+     "lib": "ouroboros_vocal_booth",
+     "title": "Ouroboros Vocal Booth"
+    }
+   ]
+  },
+  {
+   "name": "ouroboros-synth",
+   "repo": "ouroboros-synth",
+   "tag_prefix": "v",
+   "summary": "Modular synth room: patch cables, presets, controller maps, MIDI and CV out (app + CLAP/VST3)",
+   "description": "A modular, reroutable synth: patch modules together with virtual cables or a patch matrix, start from preset voices, play it from any MIDI controller or keyboard, and send MIDI and CV out to hardware synths. Works as an app and as CLAP and VST3 plugins.",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "alsa-lib",
+    "libgl",
+    "libx11",
+    "libxcb",
+    "wayland"
+   ],
+   "arch_optdepends": [
+    "pipewire-jack: audio for the standalone app (or jack2)"
+   ],
+   "cargo_packages": [
+    "ouroboros-synth"
+   ],
+   "bins": {
+    "ouroboros-synth": "ouroboros-synth"
+   },
+   "plugin": {
+    "lib": "ouroboros_synth",
+    "title": "Ouroboros Synth"
+   },
+   "data": [
+    "ouroboros-synth"
+   ],
+   "license": "GPL-3.0-or-later",
+   "deb_recommends": "xdg-desktop-portal"
   },
   {
    "name": "tae-control-plugin",
@@ -358,5 +402,24 @@
     "pipewire-jack: audio for the standalone window (or jack2)"
    ]
   }
- ]
+ ],
+ "suite": {
+  "name": "ouroboros-suite",
+  "version_from": "ouroboros-studio",
+  "summary": "The whole Ouroboros suite: looper, studio, pedalboard, vocal booth, drums, synth and MIDI tools",
+  "description": "Installs every member of the Ouroboros suite in one go: the Ouroboros looper, Ouroboros Studio with the Pedalboard and Vocal Booth apps and plugins, the Ouroboros Synth, BeatPad and its plugin, MIDI Bridge, TAE Control and its plugin, and the controller configurator. Each app keeps updating on its own.",
+  "depends": [
+   "ouroboros-studio",
+   "ouroboros"
+  ],
+  "recommends": [
+   "ouroboros-synth",
+   "beatpad",
+   "beatpad-plugin",
+   "midi-bridge",
+   "tae-control",
+   "tae-control-plugin",
+   "akai-configurator"
+  ]
+ }
 }

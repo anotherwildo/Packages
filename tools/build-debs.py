@@ -51,3 +51,7 @@ for r in CONF.get("rust", []):
     v = versions[r["name"]]
     src = github_src(r["repo"], r["tag_prefix"] + v)
     subprocess.run([str(ROOT / "debian/build-rust-deb.sh"), r["name"], str(src), v, str(out)], check=True)
+
+if "suite" in CONF:
+    s = CONF["suite"]
+    subprocess.run([sys.executable, str(ROOT / "debian/build-meta-deb.py"), str(versions[s["name"]]), str(out)], check=True)

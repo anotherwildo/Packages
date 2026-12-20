@@ -1,7 +1,7 @@
 # Wildo's apps: Linux packages
 
 Packages of [Wildo's Linux apps](https://williammaitland.net/apps) for Debian, Ubuntu and Arch:
-Akai Configurator, MIDI Bridge, TAE Control and the TAE Control plugin, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio and Orpheus.
+Akai Configurator, MIDI Bridge, TAE Control and the TAE Control plugin, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio, Ouroboros Synth, Orpheus, and the Ouroboros suite.
 (Fedora packages are built on Copr from each app's own repository.)
 
 ## Install
@@ -14,6 +14,10 @@ sudo curl -fsSLo /etc/apt/sources.list.d/wildo-apps.sources https://anotherwildo
 sudo apt update
 sudo apt install beatpad beatpad-plugin
 ```
+
+**The whole Ouroboros suite** (looper, studio, pedalboard, vocal booth, synth,
+drums, MIDI tools) in one go: `sudo apt install ouroboros-suite` (Fedora:
+`sudo dnf install ouroboros-suite`). Each app still updates on its own.
 
 **Arch Linux** (AUR): `yay -S beatpad beatpad-plugin`
 
@@ -30,7 +34,9 @@ sudo apt install beatpad beatpad-plugin
 | `beatpad` | BeatPad |
 | `beatpad-plugin` | BeatPad as a CLAP/VST3 plugin |
 | `ouroboros` | Ouroboros looper (the app plus its CLAP/VST3 plugin) |
-| `ouroboros-studio` | Ouroboros Studio, plus the Ouroboros Pedalboard app and its CLAP/VST3 plugin |
+| `ouroboros-studio` | Ouroboros Studio, plus the Ouroboros Pedalboard and Ouroboros Vocal Booth apps and their CLAP/VST3 plugins |
+| `ouroboros-synth` | Ouroboros Synth, the modular synth room (the app plus its CLAP/VST3 plugin) |
+| `ouroboros-suite` | Installs the whole Ouroboros suite (follows Ouroboros Studio's version; built on Fedora from the studio's repository) |
 | `orpheus` | Orpheus song trainer (the app plus its CLAP/VST3 plugin) |
 | `python3-alsa-midi` / `python-alsa-midi` | a library MIDI Bridge, TAE Control and BeatPad need |
 
