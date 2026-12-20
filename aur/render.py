@@ -47,6 +47,9 @@ def app_pkgbuild(a, ver, sha):
     ]
     if a["arch_optdepends"]:
         lines.append(f"optdepends=({q(a['arch_optdepends'])})")
+    if a.get("replaces"):   # a renamed app takes over its old package
+        lines += [f"provides=({q(a['replaces'])})", f"conflicts=({q(a['replaces'])})",
+                  f"replaces=({q(a['replaces'])})"]
     make = ["python-build", "python-installer", "python-wheel"]
     make += ["python-maturin", "cargo"] if native else ["python-setuptools"]
     lines += [

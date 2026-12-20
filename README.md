@@ -1,7 +1,7 @@
 # Wildo's apps: Linux packages
 
 Packages of [Wildo's Linux apps](https://williammaitland.net/apps) for Debian, Ubuntu and Arch:
-Akai Configurator, MIDI Bridge, TAE Control and the TAE Control plugin, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio, Ouroboros Synth, Orpheus, and the Ouroboros suite.
+Ouroboros Controllers (formerly Akai Configurator), MIDI Bridge, TAE Control and the TAE Control plugin, BeatPad and the BeatPad plugin, Tahuti, Verity, Ouroboros, Ouroboros Studio, Ouroboros Synth, Orpheus, and the Ouroboros suite.
 (Fedora packages are built on Copr from each app's own repository.)
 
 ## Install
@@ -25,7 +25,7 @@ drums, MIDI tools) in one go: `sudo apt install ouroboros-suite` (Fedora:
 
 | Package | App |
 |---|---|
-| `akai-configurator` | Akai Configurator |
+| `ouroboros-controllers` | Ouroboros Controllers: MIDImix, MPD218 and MC6 Pro setup (formerly `akai-configurator`; installed with `ouroboros`) |
 | `midi-bridge` | MIDI Bridge |
 | `tae-control` | TAE Control |
 | `tae-control-plugin` | TAE Control as a CLAP/VST3 plugin |

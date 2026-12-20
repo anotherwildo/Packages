@@ -27,7 +27,7 @@ for l in c["pylibs"]:
     importlib.import_module(l["import"])
     print(f"ok  {l['name']}")
 P
-for b in akai-configurator midi-bridge tae-control tae-decode-capture tahuti verity beatpad; do
+for b in ouroboros-controllers akai-configurator midi-bridge tae-control tae-decode-capture tahuti verity beatpad; do
     test -x "/usr/bin/$b" || { echo "missing /usr/bin/$b"; exit 1; }
 done
 if ls "$debs"/beatpad-plugin_*.deb >/dev/null 2>&1; then
