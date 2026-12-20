@@ -15,6 +15,7 @@ what = sys.argv[3]
 if what == "packages": print(" ".join("-p " + p for p in l["packages"]))
 elif what == "bins": print("\n".join(f"{s} {d}" for s, d in l["bins"].items()))
 elif what == "data": print(" ".join(l["data"]))
+elif what == "plugins": print("\n".join(f"{p['lib']}\t{p['title']}" for p in l["plugins"]))
 else: print(l[what])
 P
 }
@@ -22,10 +23,11 @@ ws="$src/$(lay dir)"
 (cd "$ws" && cargo build --release --locked $(lay packages))
 root=$(mktemp -d)
 lay bins | while read -r b dest; do install -Dm755 "$ws/target/release/$b" "$root/usr/bin/$dest"; done
-lib=$(lay lib); title=$(lay title)
-install -Dm644 "$ws/target/release/lib$lib.so" "$root/usr/lib/clap/$title.clap"
-mkdir -p "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux"
-ln -s "../../../../clap/$title.clap" "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux/$title.so"
+lay plugins | while IFS="$(printf '\t')" read -r lib title; do
+    install -Dm644 "$ws/target/release/lib$lib.so" "$root/usr/lib/clap/$title.clap"
+    mkdir -p "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux"
+    ln -s "../../../../clap/$title.clap" "$root/usr/lib/vst3/$title.vst3/Contents/x86_64-linux/$title.so"
+done
 for d in $(lay data); do
     [ -n "$d" ] || continue
     install -Dm644 "$src/data/$d.desktop" "$root/usr/share/applications/$d.desktop"

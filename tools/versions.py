@@ -46,6 +46,9 @@ for a in CONF["apps"] + [CONF["plugin"]] + CONF.get("rust", []):
     if key not in cache:
         cache[key] = newest(*key)
     result[a["name"]] = cache[key]
+if "suite" in CONF:
+    # the suite has no repository of its own: it follows a member's version
+    result[CONF["suite"]["name"]] = result[CONF["suite"]["version_from"]]
 for lib in CONF["pylibs"]:
     result[lib["name"]] = lib["version"]
 json.dump(result, sys.stdout, indent=1, sort_keys=True)
