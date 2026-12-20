@@ -174,6 +174,11 @@ def build_app(name: str, src: Path, version: str, out: Path) -> Path:
         "Maintainer": CONF["maintainer"], "Section": app["section"], "Priority": "optional",
         "Depends": ", ".join(["python3 (>= 3.10)"] + (["libc6"] if native else []) + app["deb_depends"]),
         "Recommends": ", ".join(app["deb_recommends"]),
+        # a renamed app takes over its old package on upgrade
+        **({"Replaces": ", ".join(f"{o} (<< {version})" for o in app["replaces"]),
+            "Breaks": ", ".join(f"{o} (<< {version})" for o in app["replaces"]),
+            "Provides": ", ".join(f"{o} (= {deb_version})" for o in app["replaces"])}
+           if app.get("replaces") else {}),
         "Homepage": f"https://github.com/anotherwildo/{app['repo']}",
         "Description": f"{app['summary']}\n " + app["description"],
     })

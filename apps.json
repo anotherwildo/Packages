@@ -2,15 +2,15 @@
  "maintainer": "anotherwildo <anotherwildo@williammaitland.net>",
  "apps": [
   {
-   "name": "akai-configurator",
+   "name": "ouroboros-controllers",
    "repo": "akai-configurator",
    "tag_prefix": "v",
    "license": "GPL-3.0-or-later",
-   "summary": "Preset editor for the Akai MIDImix and MPD218, with Bitwig script export",
-   "description": "Edit presets for the Akai MIDImix and Akai MPD218, send them to the controller, and build Bitwig Studio controller scripts that match your mappings.",
+   "summary": "Set up the Akai MIDImix and MPD218 and the Morningstar MC6 Pro for Ouroboros and Bitwig",
+   "description": "Edit and send presets for the Akai MIDImix and MPD218 and banks for the Morningstar MC6 Pro, map them to the Ouroboros looper, and build Bitwig Studio controller scripts that match. Formerly Akai Configurator.",
    "section": "sound",
-   "desktop": "data/akai-configurator.desktop",
-   "icon": "data/akai-configurator.svg",
+   "desktop": "data/ouroboros-controllers.desktop",
+   "icon": "data/ouroboros-controllers.svg",
    "deb_depends": [
     "python3-pyside6.qtcore",
     "python3-pyside6.qtgui",
@@ -19,15 +19,18 @@
    ],
    "deb_recommends": [],
    "import": [
-    "akai_configurator",
-    "akai_configurator.gui"
+    "ouroboros_controllers",
+    "ouroboros_controllers.gui"
    ],
    "arch_depends": [
     "python",
     "pyside6",
     "alsa-utils"
    ],
-   "arch_optdepends": []
+   "arch_optdepends": [],
+   "replaces": [
+    "akai-configurator"
+   ]
   },
   {
    "name": "midi-bridge",
@@ -242,7 +245,7 @@
    "tag_prefix": "v",
    "summary": "Six-track live looper (RC-600 style) with CLAP/VST3 plugin, for the MC6 Pro",
    "description": "A six-track live looper in the style of the BOSS RC-600, as an app and as CLAP and VST3 plugins for Bitwig Studio and other DAWs. It writes a ready-made bank to a Morningstar MC6 Pro and shows each track's state on the switch lights.",
-   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libopus0, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libopus0, libasound2t64 | libasound2, libgl1, libx11-6, libx11-xcb1, libxcb1, libwayland-client0, pipewire-jack | libjack-jackd2-0 | libjack0, ouroboros-controllers",
    "arch_depends": [
     "glibc",
     "gcc-libs",
@@ -251,7 +254,8 @@
     "libx11",
     "libxcb",
     "wayland",
-    "opus"
+    "opus",
+    "ouroboros-controllers"
    ],
    "arch_optdepends": [
     "pipewire-jack: audio for the standalone app (or jack2)"
@@ -419,7 +423,7 @@
    "midi-bridge",
    "tae-control",
    "tae-control-plugin",
-   "akai-configurator"
+   "ouroboros-controllers"
   ]
  }
 }

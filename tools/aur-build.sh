@@ -38,7 +38,7 @@ if ! pacman -Si python-sounddevice >/dev/null 2>&1; then
 fi
 
 # Our own packages, dependencies first.
-for pkg in python-alsa-midi akai-configurator midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin ouroboros-synth ouroboros-suite; do
+for pkg in python-alsa-midi ouroboros-controllers midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin ouroboros-synth ouroboros-suite; do
     echo "::group::$pkg"
     (cd "$out/$pkg" && as_builder makepkg -si --noconfirm --needed && as_builder sh -c 'makepkg --printsrcinfo > .SRCINFO')
     echo "::endgroup::"
@@ -60,5 +60,5 @@ test -f "/usr/lib/clap/Ouroboros Pedalboard.clap" && test -x /usr/bin/ouroboros-
 test -f "/usr/lib/clap/Ouroboros Vocal Booth.clap" && test -x /usr/bin/ouroboros-vocal-booth && echo "ok  ouroboros-vocal-booth"
 test -f "/usr/lib/clap/Ouroboros Synth.clap" && test -x /usr/bin/ouroboros-synth && echo "ok  ouroboros-synth"
 pacman -Q ouroboros-suite && echo "ok  ouroboros-suite"
-for b in akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
+for b in ouroboros-controllers akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
 echo "All AUR packages built, installed and checked."
