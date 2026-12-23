@@ -58,6 +58,7 @@ test -f /usr/lib/clap/BeatPad.clap && echo "ok  beatpad-plugin"
 test -f /usr/lib/clap/Ouroboros.clap && test -x /usr/bin/ouroboros && echo "ok  ouroboros"
 test -f "/usr/lib/clap/Ouroboros Pedalboard.clap" && test -x /usr/bin/ouroboros-studio && test -x /usr/bin/ouroboros-pedalboard && echo "ok  ouroboros-studio"
 test -f "/usr/lib/clap/Ouroboros Vocal Booth.clap" && test -x /usr/bin/ouroboros-vocal-booth && echo "ok  ouroboros-vocal-booth"
+test -f "/usr/lib/clap/Ouroboros Sampler.clap" && test -x /usr/bin/ouroboros-sampler && echo "ok  ouroboros-sampler"
 test -f "/usr/lib/clap/Ouroboros Synth.clap" && test -x /usr/bin/ouroboros-synth && echo "ok  ouroboros-synth"
 pacman -Q ouroboros-suite && echo "ok  ouroboros-suite"
 for b in ouroboros-controllers akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done

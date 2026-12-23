@@ -62,6 +62,14 @@ if ls "$debs"/ouroboros-studio_*.deb >/dev/null 2>&1; then
         done
         echo "ok  ouroboros-vocal-booth"
     fi
+    if [ -e "/usr/lib/clap/Ouroboros Sampler.clap" ]; then
+        test -x /usr/bin/ouroboros-sampler
+        test -e "/usr/lib/vst3/Ouroboros Sampler.vst3/Contents/x86_64-linux/Ouroboros Sampler.so"
+        for f in /usr/bin/ouroboros-sampler "/usr/lib/clap/Ouroboros Sampler.clap"; do
+            ldd "$f" | grep -q "not found" && { ldd "$f"; exit 1; } || true
+        done
+        echo "ok  ouroboros-sampler"
+    fi
     echo "ok  ouroboros-studio"
 fi
 if ls "$debs"/ouroboros-synth_*.deb >/dev/null 2>&1; then
