@@ -34,7 +34,7 @@ drums, MIDI tools) in one go: `sudo apt install ouroboros-suite` (Fedora:
 | `beatpad` | BeatPad |
 | `beatpad-plugin` | BeatPad as a CLAP/VST3 plugin |
 | `ouroboros` | Ouroboros looper (the app plus its CLAP/VST3 plugin) |
-| `ouroboros-studio` | Ouroboros Studio, plus the Ouroboros Pedalboard and Ouroboros Vocal Booth apps and their CLAP/VST3 plugins |
+| `ouroboros-studio` | Ouroboros Studio, plus the Ouroboros Pedalboard, Ouroboros Vocal Booth and Ouroboros Sampler apps and their CLAP/VST3 plugins |
 | `ouroboros-synth` | Ouroboros Synth, the modular synth room (the app plus its CLAP/VST3 plugin) |
 | `ouroboros-suite` | Installs the whole Ouroboros suite (follows Ouroboros Studio's version; built on Fedora from the studio's repository) |
 | `orpheus` | Orpheus song trainer (the app plus its CLAP/VST3 plugin) |
