@@ -203,7 +203,8 @@ url="https://github.com/anotherwildo/{repo}"
 license=('{r.get('license', 'GPL-3.0-or-later')}')
 depends=({q(r['arch_depends'])}){opt}
 makedepends=({q(['cargo', 'clang'] + r.get('arch_makedepends', []))})
-options=('!debug')
+# Arch's default LTO makes C/C++ parts (like Orpheus' time-stretch) unlinkable by Rust
+options=('!debug' '!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/{pre}$pkgver.tar.gz")
 sha256sums=('{sha}')
 
