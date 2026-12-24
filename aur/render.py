@@ -139,7 +139,8 @@ def rust_layout(r):
     named after the package, and data/<name>.desktop and .svg."""
     n = r["name"]
     bins = r.get("bins") or {b: b for b in [n] + r.get("extra_bins", [])}
-    plugins = r.get("plugins") or [r.get("plugin") or {"lib": n, "title": n.capitalize()}]
+    # "plugins": [] means an app with no plugin (like Harpocrates)
+    plugins = r["plugins"] if "plugins" in r else [r.get("plugin") or {"lib": n, "title": n.capitalize()}]
     return {
         "packages": r.get("cargo_packages") or [n] + r.get("extra_bins", []),
         "bins": bins,
@@ -149,7 +150,15 @@ def rust_layout(r):
         # Where the Cargo workspace is, and the README and licence to ship.
         "dir": r.get("dir", "."),
         "readme": r.get("readme", "README.md"),
-        "license_file": r.get("license_file", "LICENSE"),
+        "license_file": r.get("license_file", "LICENSE") if "license_file" in r else "LICENSE",
+        # extra cargo features (Tauri apps: tauri/custom-protocol)
+        "features": r.get("cargo_features", ""),
+        # what `cargo test` runs (default: every library)
+        "check": r.get("check_packages", []),
+        # PNG icons: source path -> hicolor size
+        "icons": r.get("icons", {}),
+        # a .desktop file written from apps.json (when the tag has none in data/)
+        "desktop_entry": r.get("desktop_entry", ""),
     }
 
 
@@ -158,7 +167,8 @@ def rust_pkgbuild(r, ver, sha):
     n, repo, pre = r["name"], r["repo"], r["tag_prefix"]
     lay = rust_layout(r)
     opt = f"\noptdepends=({q(r['arch_optdepends'])})" if r.get("arch_optdepends") else ""
-    pkgs = " ".join(f"-p {p}" for p in lay["packages"])
+    pkgs = " ".join(f"-p {p}" for p in lay["packages"]) + (f" --features {lay['features']}" if lay["features"] else "")
+    test = " ".join(f"-p {p}" for p in lay["check"]) if lay["check"] else "--lib"
     lines = [f'install -Dm755 target/release/{src} "$pkgdir/usr/bin/{dst}"' for src, dst in lay["bins"].items()]
     for p in lay["plugins"]:
         title = p["title"]
@@ -170,11 +180,16 @@ def rust_pkgbuild(r, ver, sha):
     for d in lay["data"]:
         lines += [f'install -Dm644 data/{d}.desktop "$pkgdir/usr/share/applications/{d}.desktop"',
                   f'install -Dm644 data/{d}.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/{d}.svg"']
+    for src, size in lay["icons"].items():
+        lines.append(f'install -Dm644 "{src}" "$pkgdir/usr/share/icons/hicolor/{size}/apps/{n}.png"')
+    if lay["desktop_entry"]:
+        lines.append(f"install -Dm644 /dev/stdin \"$pkgdir/usr/share/applications/{n}.desktop\" <<'DESKTOP'\n{lay['desktop_entry'].rstrip()}\nDESKTOP")
     d = lay["dir"]
     if d != ".":
         lines = [l.replace("target/release/", f"{d}/target/release/") for l in lines]
-    lines += [f'install -Dm644 {lay["readme"]} "$pkgdir/usr/share/doc/$pkgname/README.md"',
-              f'install -Dm644 {lay["license_file"]} "$pkgdir/usr/share/licenses/$pkgname/LICENSE"']
+    lines.append(f'install -Dm644 {lay["readme"]} "$pkgdir/usr/share/doc/$pkgname/README.md"')
+    if lay["license_file"]:
+        lines.append(f'install -Dm644 {lay["license_file"]} "$pkgdir/usr/share/licenses/$pkgname/LICENSE"')
     body = "\n  ".join(lines)
     cd = f'cd "{repo}-$pkgver"' + (f"/{d}" if d != "." else "")
     return f"""{MAINT}
@@ -187,7 +202,7 @@ arch=('x86_64')
 url="https://github.com/anotherwildo/{repo}"
 license=('{r.get('license', 'GPL-3.0-or-later')}')
 depends=({q(r['arch_depends'])}){opt}
-makedepends=('cargo' 'clang')
+makedepends=({q(['cargo', 'clang'] + r.get('arch_makedepends', []))})
 options=('!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/{pre}$pkgver.tar.gz")
 sha256sums=('{sha}')
@@ -207,7 +222,7 @@ build() {{
 check() {{
   {cd}
   export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
-  cargo test --frozen --release --lib
+  cargo test --frozen --release {test}
 }}
 
 package() {{

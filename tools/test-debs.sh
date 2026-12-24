@@ -62,6 +62,11 @@ if ls "$debs"/ouroboros-studio_*.deb >/dev/null 2>&1; then
         done
         echo "ok  ouroboros-vocal-booth"
     fi
+    if [ -e /usr/bin/harpocrates ]; then
+        ldd /usr/bin/harpocrates | grep -q "not found" && { ldd /usr/bin/harpocrates; exit 1; } || true
+        test -f /usr/share/applications/harpocrates.desktop
+        echo "ok  harpocrates"
+    fi
     if [ -e "/usr/lib/clap/Ouroboros Sampler.clap" ]; then
         test -x /usr/bin/ouroboros-sampler
         test -e "/usr/lib/vst3/Ouroboros Sampler.vst3/Contents/x86_64-linux/Ouroboros Sampler.so"

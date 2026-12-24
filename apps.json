@@ -413,6 +413,42 @@
     "tae-control: the full editor app",
     "pipewire-jack: audio for the standalone window (or jack2)"
    ]
+  },
+  {
+   "name": "harpocrates",
+   "repo": "harpocrates",
+   "tag_prefix": "v",
+   "summary": "OpenPGP keys and file encryption, without GnuPG",
+   "description": "Create OpenPGP keys (Curve25519 or RSA-4096), import and export them, and encrypt or decrypt files by drag and drop. Built on Sequoia-PGP's pure-Rust crypto, so GnuPG isn't needed; its files are standard OpenPGP and work with GnuPG, Kleopatra, GPG Suite and Thunderbird.",
+   "section": "utils",
+   "deb_depends": "libc6 (>= 2.34), libgcc-s1, libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0",
+   "arch_depends": [
+    "glibc",
+    "gcc-libs",
+    "webkit2gtk-4.1",
+    "gtk3"
+   ],
+   "cargo_packages": [
+    "harpocrates"
+   ],
+   "cargo_features": "tauri/custom-protocol",
+   "check_packages": [
+    "harpocrates-core"
+   ],
+   "bins": {
+    "harpocrates": "harpocrates"
+   },
+   "plugins": [],
+   "data": [],
+   "icons": {
+    "src-tauri/icons/32x32.png": "32x32",
+    "src-tauri/icons/128x128.png": "128x128",
+    "src-tauri/icons/128x128@2x.png": "256x256"
+   },
+   "desktop_entry": "[Desktop Entry]\nType=Application\nName=Harpocrates\nGenericName=PGP Encryption\nComment=Create OpenPGP keys and encrypt or decrypt files\nExec=harpocrates\nIcon=harpocrates\nTerminal=false\nCategories=Utility;Security;\nKeywords=pgp;gpg;openpgp;encrypt;decrypt;keys;sequoia;\n",
+   "license": "LGPL-2.0-or-later",
+   "license_file": null,
+   "deb_license_text": "License: LGPL-2.0-or-later\n See /usr/share/common-licenses/LGPL-2."
   }
  ],
  "suite": {
