@@ -26,8 +26,14 @@ sudo apt update</code></pre>
 <p>Updates come with <code>sudo apt upgrade</code>.</p>
 
 <h2>Arch Linux</h2>
-<p>From the AUR, with an AUR helper such as yay:</p>
-<pre><code>yay -S beatpad beatpad-plugin</code></pre>
+<p>Add the repository and trust its signing key once:</p>
+<pre><code>curl -fsSL https://anotherwildo.github.io/Packages/wildo-apps.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key <!--FINGERPRINT-->
+printf '\n[wildo-apps]\nServer = https://github.com/anotherwildo/packages/releases/download/arch-repo\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy</code></pre>
+<p>Then install what you want, for example:</p>
+<pre><code>sudo pacman -S ouroboros-suite harpocrates</code></pre>
+<p>Updates come with <code>sudo pacman -Syu</code>.</p>
 
 <h2>Fedora</h2>
 <pre><code>sudo dnf copr enable anotherwildo/apps

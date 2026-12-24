@@ -38,7 +38,7 @@ if ! pacman -Si python-sounddevice >/dev/null 2>&1; then
 fi
 
 # Our own packages, dependencies first.
-for pkg in python-alsa-midi ouroboros-controllers midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin ouroboros-synth ouroboros-suite; do
+for pkg in python-alsa-midi ouroboros-controllers midi-bridge tae-control tahuti verity-ripper beatpad beatpad-plugin ouroboros ouroboros-studio tae-control-plugin ouroboros-synth orpheus harpocrates ouroboros-suite; do
     echo "::group::$pkg"
     (cd "$out/$pkg" && as_builder makepkg -si --noconfirm --needed && as_builder sh -c 'makepkg --printsrcinfo > .SRCINFO')
     echo "::endgroup::"
@@ -61,5 +61,7 @@ test -f "/usr/lib/clap/Ouroboros Vocal Booth.clap" && test -x /usr/bin/ouroboros
 test -f "/usr/lib/clap/Ouroboros Sampler.clap" && test -x /usr/bin/ouroboros-sampler && echo "ok  ouroboros-sampler"
 test -f "/usr/lib/clap/Ouroboros Synth.clap" && test -x /usr/bin/ouroboros-synth && echo "ok  ouroboros-synth"
 pacman -Q ouroboros-suite && echo "ok  ouroboros-suite"
+test -x /usr/bin/orpheus && echo "ok  orpheus"
+test -x /usr/bin/harpocrates && test -f /usr/share/applications/harpocrates.desktop && ! ldd /usr/bin/harpocrates | grep -q "not found" && echo "ok  harpocrates"
 for b in ouroboros-controllers akai-configurator midi-bridge tae-control tahuti verity beatpad; do test -x /usr/bin/$b; done
-echo "All AUR packages built, installed and checked."
+echo "All Arch packages built, installed and checked."
